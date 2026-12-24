@@ -2,10 +2,10 @@ import requests
 from bs4 import BeautifulSoup
 import json
 from pprint import pprint
-
-def buscar_vagas(): 
+import time 
+def buscar_vagas(pagina): 
     
-    url = "https://portal.gupy.io/job-search/term=estagio"
+    url = f"https://portal.gupy.io/job-search/term=estagio&page={pagina}"
     
     try:
         response = requests.get(url, timeout=15)
@@ -33,6 +33,12 @@ def mostra_vagas(vagas):
     for i, vaga in enumerate(vagas, start=1):
         print(f"Vaga {i}: {vaga.get('name')} — {vaga.get('careerPageName')} ({vaga.get('city')})\n   {vaga.get('jobUrl')}\n")
 
-vagas = buscar_vagas()
-mostra_vagas(vagas)
+todas = []
+for pagina in range(1,4):
+    vagas = buscar_vagas(pagina)
+    todas.extend(vagas)
+    time.sleep(3)  # Pausa de 3 segundo entre as requisições para não sobrecarregar o servidor
+
+mostra_vagas(todas)
+
 
