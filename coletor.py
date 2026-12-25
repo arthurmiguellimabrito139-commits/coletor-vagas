@@ -1,10 +1,25 @@
 import requests
 from bs4 import BeautifulSoup
 import json
-from pprint import pprint
 import time 
 import math
+import re
 
+def palavras_do_titulo(titulo):
+    palavras = re.findall(r"\w+", titulo.lower())
+    return palavras
+
+def filtrar_ti_vagas(vagas):
+    vagas_ti = []
+    for vaga in vagas:
+        titulo = vaga.get('name', '')
+        palavras_vaga = palavras_do_titulo(titulo)
+        if comparar_vaga(palavras_vaga, PALAVRAS_TI):
+            vagas_ti.append(vaga)
+    return vagas_ti
+
+def comparar_vaga(palavras_vaga, palavras_chave):
+    return any(palavra in palavras_vaga for palavra in palavras_chave)
 
 def buscar_vagas(pagina):
     url = f"https://portal.gupy.io/job-search/term=estagio&page={pagina}"
@@ -49,6 +64,5 @@ for pagina in range(2, paginas + 1):
     vagas, _ = buscar_vagas(pagina)  # _ = "não vou usar esse valor"
     todas.extend(vagas)
 
-mostra_vagas(todas)
-
-
+PALAVRAS_TI = ["ti", "dados", "software", "desenvolvimento", "python", ...]
+mostra_vagas(filtrar_ti_vagas(todas))
